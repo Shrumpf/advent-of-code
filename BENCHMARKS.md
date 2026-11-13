@@ -1,5 +1,11 @@
 # Benchmarks 2025
 
+## Day 11
+
+| Language | Part A | Part B |
+|----------|--------|---------|
+| JS | + 1.66ms | + 2.71ms |
+
 ## Day 10
 
 | Language | Part A | Part B |

@@ -14,6 +14,7 @@
     "@types/minimist": "^1.2.5"
   },
   "dependencies": {
-    "minimist": "^1.2.8"
+    "minimist": "^1.2.8",
+    "z3-solver": "^4.15.4"
   }
 }
