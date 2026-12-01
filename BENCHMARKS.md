@@ -1,3 +1,12 @@
+# Benchmarks 2026
+
+## Day 1
+
+| Language | Part A | Part B |
+|----------|--------|---------|
+| JS | + 204.75µs | + 203.87µs |
+
+
 # Benchmarks 2025
 
 ## Day 11

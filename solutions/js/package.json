@@ -15,6 +15,6 @@
   },
   "dependencies": {
     "minimist": "^1.2.8",
-    "z3-solver": "^4.15.4"
+    "z3-solver": "^4.16.0"
   }
 }
