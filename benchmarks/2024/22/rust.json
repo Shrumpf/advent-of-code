@@ -1,10 +1,10 @@
 {
   "part_a": {
-    "time": 7472750,
+    "time": 7458042,
     "iterations": 100
   },
   "part_b": {
-    "time": 935299625,
+    "time": 889419208,
     "iterations": 100
   }
 }

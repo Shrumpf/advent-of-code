@@ -21,6 +21,9 @@ debug day=default_day year=default_year:
 bench day=default_day year=default_year:
     cargo run --release benchmark {{day}} {{year}}
 
+bench-all:
+    cargo run --release benchmark-all
+
 # List available days
 list year=default_year:
     cargo run --release list {{year}}

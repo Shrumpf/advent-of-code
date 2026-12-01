@@ -1,14 +1,13 @@
 use anyhow::{Context, Result};
-use common::{Part, Solution};
+use common::{load, Solution};
 use serde::Serialize;
 use std::fs;
+use std::hint::black_box;
 use std::path::PathBuf;
 use std::time::Instant;
 
 use crate::args::BenchmarkArgs;
 use crate::{get_year, get_years};
-
-use super::run::run_solution;
 
 #[derive(Serialize)]
 struct Benchmark {
@@ -23,9 +22,24 @@ struct Measurement {
 }
 
 fn benchmark_solution(solution: &dyn Solution) -> Result<Benchmark> {
+    println!(
+        "Benchmarking {} day {:02}: {}",
+        solution.year(),
+        solution.day(),
+        solution.name()
+    );
+
+    let input = load(*solution.year(), *solution.day()).with_context(|| {
+        format!(
+            "Failed to load input for {} day {:02}",
+            solution.year(),
+            solution.day()
+        )
+    })?;
+
     let results = Benchmark {
-        part_a: measure_performance(|| run_solution(solution, Some(Part::A))),
-        part_b: measure_performance(|| run_solution(solution, Some(Part::B))),
+        part_a: measure_performance(|| solution.part_a(black_box(&input))),
+        part_b: measure_performance(|| solution.part_b(black_box(&input))),
     };
 
     let benchmark_dir = PathBuf::from("../../benchmarks")
@@ -36,6 +50,9 @@ fn benchmark_solution(solution: &dyn Solution) -> Result<Benchmark> {
 
     let json = serde_json::to_string_pretty(&results)?;
     fs::write(benchmark_dir.join("rust.json"), json)?;
+
+    println!("  Part A: {}ns", results.part_a.time);
+    println!("  Part B: {}ns", results.part_b.time);
 
     Ok(results)
 }
@@ -70,7 +87,7 @@ where
 {
     // Warmup
     for _ in 0..10 {
-        f();
+        black_box(f());
     }
 
     let iterations = 100;
@@ -79,7 +96,7 @@ where
     // Measure
     for _ in 0..iterations {
         let start = Instant::now();
-        f();
+        black_box(f());
         times.push(start.elapsed().as_nanos());
     }
 
