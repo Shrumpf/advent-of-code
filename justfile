@@ -59,6 +59,10 @@ js day=default_day year=default_year:
 rust day=default_day year=default_year:
     just run rust {{day}} {{year}}
 
+# C# shortcut
+cs day=default_day year=default_year:
+    just run cs {{day}} {{year}}
+
 # CLI commands
 
 start lang=default_lang day=default_unpadded_day year=default_year:

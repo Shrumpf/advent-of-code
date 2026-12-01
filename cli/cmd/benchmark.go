@@ -91,6 +91,19 @@ var benchmarkRustCmd = &cobra.Command{
 	},
 }
 
+var benchmarkCsCmd = &cobra.Command{
+	Use:   "cs",
+	Short: "Run C# benchmark",
+	Long:  `Run benchmark for C# solution.`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		year, _ := cmd.Flags().GetInt("year")
+		day, _ := cmd.Flags().GetInt("day")
+
+		runner := benchmark.NewRunner()
+		return runner.Run("cs", year, day)
+	},
+}
+
 func init() {
 	rootCmd.AddCommand(benchmarkCmd)
 	benchmarkCmd.AddCommand(benchmarkRunCmd)
@@ -99,6 +112,7 @@ func init() {
 	benchmarkCmd.AddCommand(benchmarkAllCmd)
 	benchmarkCmd.AddCommand(benchmarkJsCmd)
 	benchmarkCmd.AddCommand(benchmarkRustCmd)
+	benchmarkCmd.AddCommand(benchmarkCsCmd)
 
 	cfg := config.Get()
 
@@ -118,8 +132,8 @@ func init() {
 	// Flags for all command
 	benchmarkAllCmd.Flags().StringP("lang", "l", cfg.DefaultLanguage, "Language to benchmark")
 
-	// Flags for js/rust shortcuts
-	for _, cmd := range []*cobra.Command{benchmarkJsCmd, benchmarkRustCmd} {
+	// Flags for js/rust/cs shortcuts
+	for _, cmd := range []*cobra.Command{benchmarkJsCmd, benchmarkRustCmd, benchmarkCsCmd} {
 		cmd.Flags().IntP("year", "y", config.DefaultYear(), "Year of the puzzle")
 		cmd.Flags().IntP("day", "d", config.DefaultDay(), "Day of the puzzle")
 	}

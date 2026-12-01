@@ -1,5 +1,5 @@
 # Advent of Code
-## [Advent of Code](https://adventofcode.com) Solutions in [JS](/solutions/js) and [Rust](/solutions/rust)
+## [Advent of Code](https://adventofcode.com) Solutions in [C#](/solutions/cs), [JS](/solutions/js) and [Rust](/solutions/rust)
 ## [2026](https://adventofcode.com/2026) ([<img height=18 src="./assets/js.svg"> JS](/solutions/js/years/2026): 1/12)
 |Mo|Tu|We|Th|Fr|Sa|Su|
 |-|-|-|-|-|-|-|

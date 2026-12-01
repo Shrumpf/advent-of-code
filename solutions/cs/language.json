@@ -1,0 +1,5 @@
+{
+  "name": "C#",
+  "solutionPath": "Aoc/years/{year}",
+  "filePattern": "Day{day}.cs"
+}

@@ -1,0 +1,24 @@
+using Aoc.Common;
+
+namespace Aoc.Y{{year}};
+
+public sealed class Day{{day}} : ISolution
+{
+    public Answer? PartA(string input)
+    {
+        var lines = input.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        // CODE GOES HERE
+
+        return null;
+    }
+
+    public Answer? PartB(string input)
+    {
+        var lines = input.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        // CODE GOES HERE
+
+        return null;
+    }
+}

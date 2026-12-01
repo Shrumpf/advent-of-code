@@ -79,6 +79,37 @@
       "cwd": "${workspaceFolder}/solutions/rust"
     },
     // ═══════════════════════════════════════════════════════════════
+    // C# (via Aoc runner project)
+    // ═══════════════════════════════════════════════════════════════
+    {
+      "name": "C#: Debug Day",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "cs: build",
+      "program": "${workspaceFolder}/solutions/cs/Aoc/bin/Debug/net11.0/Aoc.dll",
+      "args": [
+        "run",
+        "${input:day}",
+        "${input:year}"
+      ],
+      "cwd": "${workspaceFolder}/solutions/cs",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "C#: Debug Today",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "cs: build",
+      "program": "${workspaceFolder}/solutions/cs/Aoc/bin/Debug/net11.0/Aoc.dll",
+      "args": [
+        "run"
+      ],
+      "cwd": "${workspaceFolder}/solutions/cs",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    // ═══════════════════════════════════════════════════════════════
     // GO CLI (for debugging the tooling itself)
     // ═══════════════════════════════════════════════════════════════
     {
@@ -148,7 +179,7 @@
         "rust",
         "go",
         "python",
-        "csharp"
+        "cs"
       ]
     }
   ]

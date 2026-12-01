@@ -26,5 +26,27 @@
       "2026"
     ],
     "cwd": "${workspace_root}/solutions/rust"
+  },
+  {
+    "label": "C#: Debug Day",
+    "adapter": "netcoredbg",
+    "request": "launch",
+    "build": {
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${ZED_WORKTREE_ROOT}/solutions/cs/Aoc/Aoc.csproj",
+        "-c",
+        "Debug"
+      ],
+      "cwd": "${ZED_WORKTREE_ROOT}/solutions/cs"
+    },
+    "program": "${ZED_WORKTREE_ROOT}/solutions/cs/Aoc/bin/Debug/net11.0/Aoc.dll",
+    "args": [
+      "run",
+      "1",
+      "2026"
+    ],
+    "cwd": "${ZED_WORKTREE_ROOT}/solutions/cs"
   }
 ]

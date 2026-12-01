@@ -39,19 +39,31 @@ advent-of-code/
 │   │       └── 2024/
 │   │           └── ...
 │   │
-│   └── rust/                   # Rust solutions
+│   ├── rust/                   # Rust solutions
+│   │   ├── justfile
+│   │   ├── Cargo.toml          # Workspace manifest
+│   │   ├── src/
+│   │   │   ├── main.rs         # Runner/entry point
+│   │   │   ├── args.rs         # CLI argument parsing
+│   │   │   └── commands/       # Run, list, benchmark commands
+│   │   ├── common/             # Shared Rust utilities
+│   │   └── aoc_2024/           # Year-specific crate
+│   │       ├── Cargo.toml
+│   │       └── src/
+│   │           ├── lib.rs
+│   │           └── day01.rs
+│   │
+│   └── cs/                     # C# solutions (.NET 11)
 │       ├── justfile
-│       ├── Cargo.toml          # Workspace manifest
-│       ├── src/
-│       │   ├── main.rs         # Runner/entry point
-│       │   ├── args.rs         # CLI argument parsing
-│       │   └── commands/       # Run, list, benchmark commands
-│       ├── common/             # Shared Rust utilities
-│       └── aoc_2024/           # Year-specific crate
-│           ├── Cargo.toml
-│           └── src/
-│               ├── lib.rs
-│               └── day01.rs
+│       ├── Aoc.slnx            # Solution (runner + tests)
+│       ├── Directory.Build.props
+│       ├── Aoc/                # Runner + all solutions (one project)
+│       │   ├── Program.cs      # Runner/entry point
+│       │   ├── Common/         # ISolution, discovery, input, benchmark
+│       │   └── years/
+│       │       └── 2026/
+│       │           └── Day01.cs
+│       └── Aoc.Tests/          # TUnit example tests (auto-discovered)
 │
 ├── cli/                        # Go CLI tools (planned)
 │   ├── go.mod
@@ -142,6 +154,29 @@ impl Solution for Day01 {
 }
 ```
 
+### C# Runner
+
+```
+dotnet run -c Release --project Aoc -- <command> [day] [year] [part]
+```
+
+Commands mirror Rust: `run`, `run-year`, `run-all`, `list`, `list-all`, `bench`, `bench-year`, `bench-all`.
+
+Solutions are discovered via reflection — any class named `Aoc.Y{year}.Day{DD}` implementing `ISolution` is picked up, so adding a day (or a whole new year) is just dropping in a file. Parts return `Answer?` — a C# 15 union of `long`, `double` and `string` (like Rust's `Answer` enum), so `return 42;` just works. Return `null` for unsolved parts:
+
+```csharp
+// Aoc/years/2026/Day01.cs
+namespace Aoc.Y2026;
+
+public sealed class Day01 : ISolution
+{
+    public Answer? PartA(string input) => answer;
+    public Answer? PartB(string input) => null; // unsolved
+}
+```
+
+Tests live in `Aoc.Tests` as a single TUnit data-driven test that runs every discovered solution against `examples/YYYY/DD/`. Unsolved parts or empty example solutions are skipped. `just test cs <day> <year>` narrows the run via the `AOC_YEAR` / `AOC_DAY` env vars.
+
 ---
 
 ## Justfile Interface
@@ -196,6 +231,7 @@ Input loading is handled by each language's utilities:
 
 - **JavaScript**: `tools/read.js` → `readInput(year, day)`
 - **Rust**: `common` crate → input loading functions
+- **C#**: `Aoc/Common/Input.cs` → `Input.ReadInput(year, day)`
 
 Both resolve paths relative to the repository root using environment variables or path traversal.
 
@@ -296,6 +332,7 @@ Since the repository root is not where language projects live, LSPs need hints:
 | Language | Project Root | Config Needed |
 |----------|--------------|---------------|
 | Rust | `solutions/rust/` | `rust-analyzer.linkedProjects` |
+| C# | `solutions/cs/` | `Aoc.slnx` (C# Dev Kit / Roslyn finds it; set `dotnet.defaultSolution` if needed) |
 | JavaScript | `solutions/js/` | `eslint.workingDirectories` |
 | Go | `cli/` | Usually auto-detected |
 
@@ -318,6 +355,8 @@ Debug configurations launch the **runner** with arguments, not individual day fi
 | `JS: Debug Today` | JavaScript | Runs main.js with defaults |
 | `Rust: Debug Day` | Rust | Prompts for day/year, runs cargo |
 | `Rust: Debug Today` | Rust | Runs cargo with defaults |
+| `C#: Debug Day` | C# | Builds (`cs: build` task), prompts for day/year |
+| `C#: Debug Today` | C# | Builds, runs with defaults |
 | `Go CLI: Download` | Go | Debug the CLI download command |
 
 ### Rust-Specific
@@ -388,6 +427,12 @@ Benefits of Go for CLI:
 3. **Independent dependencies**: Different years can use different crate versions
 4. **Workspace benefits**: Shared `target/` directory, unified `cargo` commands
 
+### Why one project (not per year) in C#?
+
+1. **Compilation is cheap**: Roslyn compiles hundreds of small files in about a second, so splitting by year doesn't buy what it does in Rust/LLVM
+2. **Zero registration**: Reflection discovers `Aoc.Y{year}.Day{DD}`, so the Go generator only has to drop a file — no `.csproj`/`.slnx` edits per year
+3. **Runner pattern intact**: Unlike `dotnet run file.cs` file-based apps, one runner keeps run-all/bench-all fast and gives a single debug target
+
 ### Why git submodule for inputs?
 
 1. **Privacy**: Advent of Code asks not to share inputs publicly
@@ -398,7 +443,7 @@ Benefits of Go for CLI:
 
 ## Future Considerations
 
-- **More languages**: Go, C#, ...
+- **More languages**: Go, ...
 - **Containerization**: Docker/devcontainer for zero-install running
 - **CI/CD**: GitHub Actions for testing solutions (yeah you wish Copilot huh?)
 - **Visualization**: Tools for visualizing puzzle solutions

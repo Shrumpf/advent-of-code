@@ -76,6 +76,26 @@ var generateRustCmd = &cobra.Command{
 	},
 }
 
+var generateCsCmd = &cobra.Command{
+	Use:   "cs",
+	Short: "Generate C# solution templates",
+	Long:  `Generate C# solution template files.`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		year, _ := cmd.Flags().GetInt("year")
+		day, _ := cmd.Flags().GetInt("day")
+
+		gen := generator.NewGenerator()
+		results, err := gen.Generate("cs", year, day)
+		if err != nil {
+			return err
+		}
+
+		fmt.Printf("Generated C# templates (%d/%02d):\n", year, day)
+		generator.PrintResults(results)
+		return nil
+	},
+}
+
 var generateExamplesCmd = &cobra.Command{
 	Use:   "examples",
 	Short: "Generate example input/solution files only",
@@ -125,11 +145,12 @@ func init() {
 	generateCmd.AddCommand(generateTemplateCmd)
 	generateCmd.AddCommand(generateJsCmd)
 	generateCmd.AddCommand(generateRustCmd)
+	generateCmd.AddCommand(generateCsCmd)
 	generateCmd.AddCommand(generateExamplesCmd)
 	generateCmd.AddCommand(generateAllCmd)
 
 	// Add flags to all generate subcommands
-	for _, cmd := range []*cobra.Command{generateTemplateCmd, generateJsCmd, generateRustCmd, generateExamplesCmd, generateAllCmd} {
+	for _, cmd := range []*cobra.Command{generateTemplateCmd, generateJsCmd, generateRustCmd, generateCsCmd, generateExamplesCmd, generateAllCmd} {
 		cmd.Flags().IntP("year", "y", config.DefaultYear(), "Year of the puzzle")
 		cmd.Flags().IntP("day", "d", config.DefaultDay(), "Day of the puzzle")
 	}

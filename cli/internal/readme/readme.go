@@ -33,6 +33,14 @@ func NewGenerator() *Generator {
 	}
 }
 
+// joinWithAnd joins items as "A, B and C"
+func joinWithAnd(items []string) string {
+	if len(items) <= 1 {
+		return strings.Join(items, "")
+	}
+	return strings.Join(items[:len(items)-1], ", ") + " and " + items[len(items)-1]
+}
+
 // logo generates an img tag for a language logo
 func logo(lang string, height int) string {
 	return fmt.Sprintf(`<img height=%d src="./assets/%s.svg">`, height, lang)
@@ -195,7 +203,7 @@ func (g *Generator) GenerateReadme() (string, error) {
 
 	var content []string
 	content = append(content, "# Advent of Code")
-	content = append(content, fmt.Sprintf("## [Advent of Code](https://adventofcode.com) Solutions in %s", strings.Join(langLinks, " and ")))
+	content = append(content, fmt.Sprintf("## [Advent of Code](https://adventofcode.com) Solutions in %s", joinWithAnd(langLinks)))
 	content = append(content, calendars...)
 	content = append(content, "---")
 	content = append(content, "  ## Thanks to")
