@@ -6,7 +6,7 @@
     "program": "${workspace_root}/solutions/js/main.js",
     "args": [
       "--day=1",
-      "--year=2025"
+      "--year=2026"
     ],
     "cwd": "${workspace_root}/solutions/js"
   },
@@ -23,7 +23,7 @@
     "args": [
       "run",
       "1",
-      "2025"
+      "2026"
     ],
     "cwd": "${workspace_root}/solutions/rust"
   }
