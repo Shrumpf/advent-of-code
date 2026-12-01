@@ -1,12 +1,12 @@
 {
   "part_a": {
-    "time": 216833,
+    "time": 47500,
     "iterations": 100,
-    "memory": 1557888
+    "memory": 123792
   },
   "part_b": {
-    "time": 212667,
+    "time": 49875,
     "iterations": 100,
-    "memory": 2644088
+    "memory": 123792
   }
 }
