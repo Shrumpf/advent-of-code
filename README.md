@@ -1,9 +1,9 @@
 # Advent of Code
 ## [Advent of Code](https://adventofcode.com) Solutions in [C#](/solutions/cs), [JS](/solutions/js) and [Rust](/solutions/rust)
-## [2026](https://adventofcode.com/2026) ([<img height=18 src="./assets/js.svg"> JS](/solutions/js/years/2026): 1/12)
+## [2026](https://adventofcode.com/2026) ([<img height=18 src="./assets/cs.svg"> C#](/solutions/cs/Aoc/years/2026): 1/12, [<img height=18 src="./assets/js.svg"> JS](/solutions/js/years/2026): 1/12)
 |Mo|Tu|We|Th|Fr|Sa|Su|
 |-|-|-|-|-|-|-|
-||[**01**](https://adventofcode.com/2026/day/1) [<img height=12 src="./assets/js.svg">](/solutions/js/years/2026/01.js "JS solution for 2026/01")|**02**|**03**|**04**|**05**|**06**|
+||[**01**](https://adventofcode.com/2026/day/1) [<img height=12 src="./assets/cs.svg">](/solutions/cs/Aoc/years/2026/Day01.cs "C# solution for 2026/01") [<img height=12 src="./assets/js.svg">](/solutions/js/years/2026/01.js "JS solution for 2026/01")|**02**|**03**|**04**|**05**|**06**|
 |**07**|**08**|**09**|**10**|**11**|**12**||
 
 ## [2025](https://adventofcode.com/2025) ([<img height=18 src="./assets/js.svg"> JS](/solutions/js/years/2025): 11/12)
