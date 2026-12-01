@@ -1,5 +1,5 @@
 [workspace]
-members = ["aoc_2022", "aoc_2023", "aoc_2024", "common"]
+members = ["aoc_2022", "aoc_2023", "aoc_2024", "aoc_2026", "common"]
 resolver = "2"
 
 [package]
@@ -12,6 +12,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 repository = "https://github.com/shrumpf/advent-of-code"
+
+[lints]
+workspace = true
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -29,6 +32,7 @@ aoc_2018 = { path = "aoc_2018" }
 aoc_2022 = { path = "aoc_2022" }
 aoc_2023 = { path = "aoc_2023" }
 aoc_2024 = { path = "aoc_2024" }
+aoc_2026 = { path = "aoc_2026" }
 chrono = "0.4.23"
 anyhow = "1.0.93"
 clap = { version = "4.5.21", features = ["derive"] }
@@ -37,6 +41,5 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 
 [workspace.dependencies]
-anyhow = "1.0.93"
 regex = "1.11.1"
 itertools = "0.13.0"

@@ -11,5 +11,4 @@ workspace = true
 [dependencies]
 common = { path = "../common" }
 
-anyhow.workspace = true
 regex.workspace = true

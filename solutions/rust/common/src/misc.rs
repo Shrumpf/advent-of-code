@@ -97,7 +97,7 @@ pub fn load_example(year: u16, day: u32, part: Part) -> String {
 pub fn load_example_solution(year: u16, day: u32, part: Part) -> Answer {
     let path = example_solution_path(year, day, part);
     match fs::read_to_string(&path) {
-        Ok(file) => file.into(),
+        Ok(file) => file.replace('\r', "").trim().into(),
         Err(err) => panic!(
             "Failed to load example solution for {year}-{day:02} part {part}: {err}\n\
              Tried: {}",
