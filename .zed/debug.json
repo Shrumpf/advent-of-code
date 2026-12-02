@@ -3,12 +3,13 @@
     "label": "JS: Debug Day",
     "adapter": "JavaScript",
     "request": "launch",
-    "program": "${workspace_root}/solutions/js/main.js",
+    "type": "node",
+    "program": "${ZED_WORKTREE_ROOT}/solutions/js/main.js",
     "args": [
-      "--day=1",
+      "--day=2",
       "--year=2026"
     ],
-    "cwd": "${workspace_root}/solutions/js"
+    "cwd": "${ZED_WORKTREE_ROOT}/solutions/js"
   },
   {
     "label": "Rust: Debug Day",
