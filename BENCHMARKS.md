@@ -1,5 +1,11 @@
 # Benchmarks 2026
 
+## Day 3
+
+| Language | Part A | Part B |
+|----------|--------|---------|
+| Rust | + 6.41ms | + 18.02ms |
+
 ## Day 2
 
 | Language | Part A | Part B |
