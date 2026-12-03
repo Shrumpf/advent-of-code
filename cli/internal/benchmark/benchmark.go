@@ -1,13 +1,14 @@
 package benchmark
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 
 	"github.com/shrumpf/advent-of-code/cli/internal/config"
+	"github.com/shrumpf/advent-of-code/cli/internal/shell"
 )
 
 // PartResult represents benchmark results for a single part
@@ -26,13 +27,22 @@ type Result struct {
 // Runner handles running benchmarks via justfiles
 type Runner struct {
 	config *config.Config
+	ctx    context.Context
 }
 
 // NewRunner creates a new benchmark runner
 func NewRunner() *Runner {
 	return &Runner{
 		config: config.Get(),
+		ctx:    context.Background(),
 	}
+}
+
+// WithContext returns a copy of the runner whose subprocesses are killed when ctx is cancelled
+func (r *Runner) WithContext(ctx context.Context) *Runner {
+	c := *r
+	c.ctx = ctx
+	return &c
 }
 
 // Run runs benchmark for a specific language, year, and day using justfile
@@ -55,16 +65,15 @@ func (r *Runner) Run(lang string, year, day int) error {
 	r.config.Log("Running benchmark: just bench %s %d %d", lang, day, year)
 
 	// Use root justfile to run benchmarks
-	cmd := exec.Command("just", "bench", lang, fmt.Sprintf("%d", day), fmt.Sprintf("%d", year))
-	cmd.Dir = r.config.ProjectRoot
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
+	cmd := shell.Command(r.ctx, r.config.ProjectRoot, "just", "bench", lang, fmt.Sprintf("%d", day), fmt.Sprintf("%d", year))
+	cmd.Stdout = r.config.Writer()
+	cmd.Stderr = r.config.Writer()
 
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("benchmark failed: %w", err)
 	}
 
-	fmt.Printf("Completed %s benchmark for %d/%02d\n", lang, year, day)
+	r.config.Printf("Completed %s benchmark for %d/%02d\n", lang, year, day)
 	return nil
 }
 
@@ -78,8 +87,11 @@ func (r *Runner) RunAll(year, day int) error {
 			continue
 		}
 
+		if r.ctx.Err() != nil {
+			return r.ctx.Err()
+		}
 		if err := r.Run(lang.Key, year, day); err != nil {
-			fmt.Printf("Warning: %s benchmark failed: %v\n", lang.Key, err)
+			r.config.Printf("Warning: %s benchmark failed: %v\n", lang.Key, err)
 		}
 	}
 	return nil
@@ -96,10 +108,9 @@ func (r *Runner) RunYear(lang string, year int) error {
 		return nil
 	}
 
-	cmd := exec.Command("just", "bench-year", lang, fmt.Sprintf("%d", year))
-	cmd.Dir = r.config.ProjectRoot
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
+	cmd := shell.Command(r.ctx, r.config.ProjectRoot, "just", "bench-year", lang, fmt.Sprintf("%d", year))
+	cmd.Stdout = r.config.Writer()
+	cmd.Stderr = r.config.Writer()
 
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("benchmark failed: %w", err)
@@ -119,10 +130,9 @@ func (r *Runner) RunAllLang(lang string) error {
 		return nil
 	}
 
-	cmd := exec.Command("just", "bench-all", lang)
-	cmd.Dir = r.config.ProjectRoot
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
+	cmd := shell.Command(r.ctx, r.config.ProjectRoot, "just", "bench-all", lang)
+	cmd.Stdout = r.config.Writer()
+	cmd.Stderr = r.config.Writer()
 
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("benchmark failed: %w", err)

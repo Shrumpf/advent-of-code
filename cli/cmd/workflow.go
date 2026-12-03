@@ -1,13 +1,7 @@
 package cmd
 
 import (
-	"fmt"
-
-	"github.com/shrumpf/advent-of-code/cli/internal/aoc"
-	"github.com/shrumpf/advent-of-code/cli/internal/benchmark"
 	"github.com/shrumpf/advent-of-code/cli/internal/config"
-	"github.com/shrumpf/advent-of-code/cli/internal/generator"
-	"github.com/shrumpf/advent-of-code/cli/internal/readme"
 	"github.com/shrumpf/advent-of-code/cli/internal/workflow"
 	"github.com/spf13/cobra"
 )
@@ -29,38 +23,7 @@ Example:
 		day, _ := cmd.Flags().GetInt("day")
 		lang, _ := cmd.Flags().GetString("lang")
 
-		fmt.Printf("Starting day %d of %d for %s...\n\n", day, year, lang)
-
-		// 1. Download input
-		fmt.Println("📥 Downloading input...")
-		downloader, err := aoc.NewDownloader()
-		if err != nil {
-			fmt.Printf("   Warning: %v\n", err)
-		} else {
-			if err := downloader.DownloadInput(year, day); err != nil {
-				fmt.Printf("   Warning: %v\n", err)
-			}
-		}
-
-		// 2. Download markdown
-		fmt.Println("\n📄 Downloading puzzle description...")
-		if downloader != nil {
-			if err := downloader.DownloadMarkdown(year, day); err != nil {
-				fmt.Printf("   Warning: %v\n", err)
-			}
-		}
-
-		// 3. Generate templates
-		fmt.Printf("\n🔧 Generating %s templates...\n", lang)
-		gen := generator.NewGenerator()
-		results, err := gen.Generate(lang, year, day)
-		if err != nil {
-			fmt.Printf("   Warning: %v\n", err)
-		} else {
-			generator.PrintResults(results)
-		}
-
-		fmt.Printf("\n✅ Ready to solve day %d of %d!\n", day, year)
+		workflow.Start(year, day, lang, workflow.Options{})
 		return nil
 	},
 }
@@ -82,51 +45,7 @@ Example:
 		year, _ := cmd.Flags().GetInt("year")
 		day, _ := cmd.Flags().GetInt("day")
 
-		fmt.Printf("Finishing day %d of %d...\n\n", day, year)
-
-		fmt.Println("📄 Updating puzzle description...")
-		downloader, err := aoc.NewDownloader()
-		if err != nil {
-			fmt.Printf("   Warning: %v\n", err)
-		} else {
-			if err := downloader.DownloadMarkdown(year, day); err != nil {
-				fmt.Printf("   Warning: %v\n", err)
-			}
-		}
-
-		fmt.Println("\n⏱️  Running benchmarks...")
-		runner := benchmark.NewRunner()
-		if err := runner.RunAll(year, day); err != nil {
-			fmt.Printf("   Warning: %v\n", err)
-		}
-
-		fmt.Println("\n📝 Generating documentation...")
-		gen := readme.NewGenerator()
-
-		benchPath, err := gen.GenerateBenchmarks()
-		if err != nil {
-			fmt.Printf("   Warning: failed to generate BENCHMARKS.md: %v\n", err)
-		} else if benchPath != "" {
-			fmt.Printf("   ✓ Generated %s\n", benchPath)
-		}
-
-		readmePath, err := gen.GenerateReadme()
-		if err != nil {
-			fmt.Printf("   Warning: failed to generate README.md: %v\n", err)
-		} else {
-			fmt.Printf("   ✓ Generated %s\n", readmePath)
-		}
-
-		fmt.Println("\n🧭 Committing changes...")
-		committer := workflow.NewCommitter()
-		if result, err := committer.Commit(year, day); err != nil {
-			fmt.Printf("   Warning: %v\n", err)
-		} else {
-			fmt.Printf("   ✓ Inputs commit: %s\n", result.InputsMessage)
-			fmt.Printf("   ✓ Root commit: %s\n", result.RootMessage)
-		}
-
-		fmt.Printf("\n✅ Day %d of %d complete!\n", day, year)
+		workflow.End(year, day)
 		return nil
 	},
 }

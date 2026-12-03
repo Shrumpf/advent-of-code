@@ -61,7 +61,7 @@ func (d *Downloader) DownloadInput(year, day int) error {
 		return fmt.Errorf("failed to save input: %w", err)
 	}
 
-	fmt.Printf("Downloaded input to %s\n", filePath)
+	d.config.Printf("Downloaded input to %s\n", filePath)
 	return nil
 }
 
@@ -107,7 +107,7 @@ func (d *Downloader) DownloadMarkdown(year, day int) error {
 		return fmt.Errorf("failed to save markdown: %w", err)
 	}
 
-	fmt.Printf("Downloaded markdown to %s\n", filePath)
+	d.config.Printf("Downloaded markdown to %s\n", filePath)
 	return nil
 }
 
@@ -115,7 +115,7 @@ func (d *Downloader) DownloadMarkdown(year, day int) error {
 func (d *Downloader) DownloadAll(year, day int) error {
 	if err := d.DownloadInput(year, day); err != nil {
 		// Log but don't fail on input error (might already exist)
-		fmt.Printf("Warning: %v\n", err)
+		d.config.Printf("Warning: %v\n", err)
 	}
 
 	if err := d.DownloadMarkdown(year, day); err != nil {

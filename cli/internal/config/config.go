@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,6 +42,10 @@ type Config struct {
 	DryRun          bool
 	Force           bool
 
+	// Out receives all informational output (logs, progress). Defaults to os.Stdout;
+	// the TUI swaps it for a writer that feeds its log pane.
+	Out io.Writer
+
 	// Discovered languages
 	languages map[string]*Language
 }
@@ -77,6 +82,7 @@ func Load() (*Config, error) {
 			HideFutureDays:    false,
 			UnlinkFutureDays:  true,
 		},
+		Out:       os.Stdout,
 		languages: make(map[string]*Language),
 	}
 
@@ -284,16 +290,29 @@ func DefaultDay() int {
 
 // --- Logging helpers ---
 
+// Writer returns the configured output writer (never nil)
+func (c *Config) Writer() io.Writer {
+	if c.Out == nil {
+		return os.Stdout
+	}
+	return c.Out
+}
+
+// Printf writes formatted informational output to the configured writer
+func (c *Config) Printf(format string, args ...interface{}) {
+	fmt.Fprintf(c.Writer(), format, args...)
+}
+
 // Log prints a message if verbose mode is enabled
 func (c *Config) Log(format string, args ...interface{}) {
 	if c.Verbose {
-		fmt.Printf("[INFO] "+format+"\n", args...)
+		c.Printf("[INFO] "+format+"\n", args...)
 	}
 }
 
 // LogDryRun prints what would happen in dry run mode
 func (c *Config) LogDryRun(format string, args ...interface{}) {
 	if c.DryRun {
-		fmt.Printf("[DRY-RUN] "+format+"\n", args...)
+		c.Printf("[DRY-RUN] "+format+"\n", args...)
 	}
 }

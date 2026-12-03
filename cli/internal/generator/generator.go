@@ -3,6 +3,7 @@ package generator
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,13 +14,17 @@ import (
 // Generator handles template generation
 type Generator struct {
 	config *config.Config
+
+	// ConfirmOverwrite is asked before replacing an existing file (unless --force).
+	// Defaults to an interactive stdin prompt; the TUI replaces it with a dialog.
+	ConfirmOverwrite func(path string) bool
 }
 
 // NewGenerator creates a new template generator
 func NewGenerator() *Generator {
-	return &Generator{
-		config: config.Get(),
-	}
+	g := &Generator{config: config.Get()}
+	g.ConfirmOverwrite = g.askOverwrite
+	return g
 }
 
 // Result represents the result of a generation operation
@@ -143,7 +148,7 @@ func (g *Generator) processTemplate(templatePath, destPath string, year, day int
 	if _, err := os.Stat(destPath); err == nil {
 		if !g.config.Force {
 			// Ask for confirmation
-			if !g.config.DryRun && !g.askOverwrite(destPath) {
+			if !g.config.DryRun && !g.ConfirmOverwrite(destPath) {
 				result.Skipped = true
 				return result
 			}
@@ -215,15 +220,20 @@ func (g *Generator) askOverwrite(path string) bool {
 	return response == "y" || response == "yes"
 }
 
-// PrintResults prints the generation results
+// PrintResults prints the generation results to the configured output
 func PrintResults(results []Result) {
+	FprintResults(config.Get().Writer(), results)
+}
+
+// FprintResults prints the generation results to w
+func FprintResults(w io.Writer, results []Result) {
 	for _, r := range results {
 		if r.Error != nil {
-			fmt.Printf("  ✗ %s: %v\n", r.Path, r.Error)
+			fmt.Fprintf(w, "  ✗ %s: %v\n", r.Path, r.Error)
 		} else if r.Skipped {
-			fmt.Printf("  ⊘ %s (skipped)\n", r.Path)
+			fmt.Fprintf(w, "  ⊘ %s (skipped)\n", r.Path)
 		} else if r.Created {
-			fmt.Printf("  ✓ %s\n", r.Path)
+			fmt.Fprintf(w, "  ✓ %s\n", r.Path)
 		}
 	}
 }
