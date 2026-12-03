@@ -13,3 +13,6 @@ end day=default_day year=default_year:
 
 build:
     go build .
+
+tui *args: build
+    ./cli tui {{args}}

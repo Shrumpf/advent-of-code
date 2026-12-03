@@ -74,3 +74,7 @@ end day=default_unpadded_day year=default_year:
 # Build CLI
 build:
     just cli/build
+
+# Interactive TUI (AoC-styled): just tui [-y 2024 -d 5 -l rust]
+tui *args:
+    just cli/tui {{args}}
